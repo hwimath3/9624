@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>절댓값 부등식과 항등식 조건</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        .math-display { font-size: 1.1rem; margin: 1.5rem 0; padding: 1.2rem; background-color: #ffffff; border-left: 4px solid #3b82f6; border-radius: 0.5rem; box-shadow: 0 2px 4px rgba(0,0,0,0.05); overflow-x: auto; }
+        .concept-box { background-color: #eff6ff; border-radius: 0.75rem; padding: 1.5rem; margin-bottom: 1.5rem; border: 1px solid #dbeafe; }
+        .option-label { transition: all 0.2s; cursor: pointer; display: block; }
+        .option-label:hover { background-color: #eff6ff; transform: translateY(-2px); border-color: #3b82f6; }
+        .page { display: none; }
+        .page.active { display: block; animation: fadeIn 0.5s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        button:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; }
+    </style>
+</head>
+<body class="p-4 sm:p-8 md:p-12 text-slate-800">
+    <div id="app" class="max-w-4xl mx-auto bg-white shadow-2xl rounded-3xl p-6 sm:p-10 border border-slate-100">
+        <h1 class="text-3xl sm:text-4xl font-extrabold text-center text-slate-900 mb-2">절댓값 부등식과 항등식 조건</h1>
+        <p class="text-center text-slate-500 mb-8">10단계 빌드업 변형문제</p>
+
+        <div id="page-study" class="page active">
+            <h2 class="text-2xl font-bold text-slate-800 mb-6 border-b pb-2">핵심 원리</h2>
+            <div class="concept-box">
+                <h3 class="text-xl font-bold text-blue-600 mb-3">모든 실수에서 성립 조건</h3>
+                <p class="text-slate-700 mb-2">$f(x) \geq c$가 모든 실수 $x$에서 성립하려면:</p>
+                <div class="math-display">
+                    $$c \leq \min f(x)$$
+                </div>
+            </div>
+            <div class="concept-box">
+                <h3 class="text-xl font-bold text-blue-600 mb-3">절댓값의 최솟값</h3>
+                <p class="text-slate-700 mb-2">$|ax + b|$의 최솟값은 $0$ ($x = -\frac{b}{a}$일 때):</p>
+                <div class="math-display">
+                    $$|2019x - 2018| \geq 0$$
+                </div>
+            </div>
+            <div class="mt-8 mb-4">
+                <label for="username-input" class="block text-sm font-medium text-slate-600 mb-1">학생 이름</label>
+                <input type="text" id="username-input" placeholder="이름을 입력하세요" class="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 transition shadow-sm outline-none">
+            </div>
+            <button onclick="startQuiz()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-xl mt-2 transition duration-300 shadow-lg transform hover:scale-[1.01]">문제 풀이 시작하기</button>
+        </div>
+
+        <div id="page-quiz" class="page">
+            <div id="quiz-header" class="mb-6">
+                <div class="flex justify-between items-end mb-2">
+                    <span class="text-lg font-bold text-blue-700">Step <span id="current-q-number">1</span></span>
+                    <span class="text-sm text-slate-400">Total 10 Questions</span>
+                </div>
+                <div class="w-full bg-slate-100 rounded-full h-2">
+                    <div id="progress-bar" class="bg-blue-600 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+            <div id="question-area" class="min-h-[250px] p-6 bg-slate-50 rounded-2xl border border-slate-200">
+                <p id="question-text" class="text-xl font-medium text-slate-800 mb-8 leading-relaxed"></p>
+                <div id="options-container" class="space-y-3"></div>
+            </div>
+            <div id="feedback" class="mt-6 p-4 rounded-xl text-white font-semibold hidden"></div>
+            <div class="flex gap-3 mt-8">
+                <button onclick="prevQuestion()" id="prev-btn" class="hidden px-6 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-4 rounded-xl transition shadow-sm">이전</button>
+                <button onclick="submitAnswer()" id="submit-btn" class="flex-1 bg-slate-900 hover:bg-slate-800 text-white font-bold py-4 rounded-xl transition shadow-md">정답 확인</button>
+                <button onclick="nextQuestion()" id="next-btn" class="hidden flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-xl transition shadow-md">다음 단계</button>
+            </div>
+        </div>
+
+        <div id="page-results" class="page text-center p-8">
+            <div class="mb-6 text-6xl animate-pulse">🏆</div>
+            <h2 class="text-3xl font-extrabold text-slate-800 mb-2">학습 완료!</h2>
+            <div class="text-7xl font-black text-blue-600 my-8"><span id="final-score">0</span><span class="text-3xl text-slate-400">/10</span></div>
+            <div id="upload-status" class="text-sm text-slate-500 mb-8 h-6 font-medium">결과 저장 중...</div>
+            <button onclick="window.location.reload()" class="bg-white border-2 border-slate-900 text-slate-900 hover:bg-slate-50 font-bold py-3 px-8 rounded-xl transition shadow-sm">다시 도전하기</button>
+        </div>
+    </div>
+
+    <script>
+        const GOOGLE_SCRIPT_URL = '';
+        let currentQuestionIndex = 0;
+        let userName = "";
+        let userAnswers = [];
+
+        const questions = [
+            {
+                q: "$|2019x - 2018|$의 최솟값은?",
+                options: ["$0$", "$1$", "$2018$", "$2019$"],
+                ans: "$0$",
+                exp: "절댓값의 최솟값은 항상 $0$<br>$x = \\frac{2018}{2019}$일 때 $0$"
+            },
+            {
+                q: "$|2019x - 2018| + 3$의 최솟값은?",
+                options: ["$0$", "$1$", "$3$", "$2021$"],
+                ans: "$3$",
+                exp: "$|2019x - 2018| \\geq 0$이므로<br>최솟값은 $0 + 3 = 3$"
+            },
+            {
+                q: "부등식 $|2019x - 2018| + 3 \\geq 2a$가 모든 실수 $x$에서 성립하려면?",
+                options: ["$a \\leq \\frac{3}{2}$", "$a \\geq \\frac{3}{2}$", "$a \\leq 3$", "$a \\geq 3$"],
+                ans: "$a \\leq \\frac{3}{2}$",
+                exp: "좌변의 최솟값 $\\geq 2a$<br>$3 \\geq 2a$<br>$a \\leq \\frac{3}{2}$"
+            },
+            {
+                q: "$|2019x - 2018| + 3 \\geq 2a$가 모든 실수 $x$에서 성립할 때, $a$의 최댓값은?",
+                options: ["$1$", "$\\frac{3}{2}$", "$2$", "$3$"],
+                ans: "$\\frac{3}{2}$",
+                exp: "$a \\leq \\frac{3}{2}$이므로<br>$a$의 최댓값은 $\\frac{3}{2}$"
+            },
+            {
+                q: "$|x - 1| + 5 \\geq 2a$가 모든 실수 $x$에서 성립할 때, $a$의 최댓값은?",
+                options: ["$\\frac{3}{2}$", "$\\frac{5}{2}$", "$3$", "$5$"],
+                ans: "$\\frac{5}{2}$",
+                exp: "좌변 최솟값 $= 0 + 5 = 5$<br>$5 \\geq 2a \\Rightarrow a \\leq \\frac{5}{2}$"
+            },
+            {
+                q: "$|3x + 2| + 4 \\geq a$가 모든 실수 $x$에서 성립할 때, $a$의 최댓값은?",
+                options: ["$2$", "$3$", "$4$", "$6$"],
+                ans: "$4$",
+                exp: "좌변 최솟값 $= 0 + 4 = 4$<br>$4 \\geq a \\Rightarrow a \\leq 4$"
+            },
+            {
+                q: "$2|x - 3| + 1 \\geq a$가 모든 실수 $x$에서 성립할 때, $a$의 최댓값은?",
+                options: ["$0$", "$1$", "$2$", "$3$"],
+                ans: "$1$",
+                exp: "좌변 최솟값 $= 0 + 1 = 1$<br>$a \\leq 1$"
+            },
+            {
+                q: "$|x + 2| + |x - 2| \\geq a$가 모든 실수 $x$에서 성립할 때, $a$의 최댓값은?",
+                options: ["$2$", "$3$", "$4$", "$5$"],
+                ans: "$4$",
+                exp: "$|x+2| + |x-2|$의 최솟값은 $4$ ($-2 \\leq x \\leq 2$에서)<br>$a \\leq 4$"
+            },
+            {
+                q: "$|2x - 1| + 2 \\geq 3a$가 모든 실수 $x$에서 성립할 때, $a$의 최댓값은?",
+                options: ["$\\frac{1}{3}$", "$\\frac{2}{3}$", "$1$", "$2$"],
+                ans: "$\\frac{2}{3}$",
+                exp: "좌변 최솟값 $= 2$<br>$2 \\geq 3a \\Rightarrow a \\leq \\frac{2}{3}$"
+            },
+            {
+                q: "$|5x + 3| + |5x - 3| \\geq 2a$가 모든 실수 $x$에서 성립할 때, $a$의 최댓값은?",
+                options: ["$2$", "$3$", "$4$", "$6$"],
+                ans: "$3$",
+                exp: "최솟값 $= |3 - (-3)| = 6$ ($-\\frac{3}{5} \\leq x \\leq \\frac{3}{5}$)<br>$6 \\geq 2a \\Rightarrow a \\leq 3$"
+            }
+        ];
+
+        userAnswers = new Array(questions.length).fill(null);
+
+        function renderMath(element) {
+            renderMathInElement(element || document.body, {
+                delimiters: [{left: "$$", right: "$$", display: true}, {left: "$", right: "$", display: false}],
+                throwOnError: false
+            });
+        }
+
+        function showPage(id) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+
+        function startQuiz() {
+            userName = document.getElementById('username-input').value.trim();
+            if (!userName) return alert("이름을 입력해주세요!");
+            showPage('page-quiz');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const q = questions[currentQuestionIndex];
+            document.getElementById('current-q-number').textContent = currentQuestionIndex + 1;
+            document.getElementById('question-text').innerHTML = q.q;
+            document.getElementById('progress-bar').style.width = `${(currentQuestionIndex / questions.length) * 100}%`;
+
+            const optContainer = document.getElementById('options-container');
+            optContainer.innerHTML = '';
+            const existingAnswer = userAnswers[currentQuestionIndex];
+
+            q.options.forEach(opt => {
+                const label = document.createElement('label');
+                label.className = "option-label block p-4 bg-white border border-slate-200 rounded-xl shadow-sm";
+                const isChecked = existingAnswer && existingAnswer.selected === opt;
+                label.innerHTML = `<div class="flex items-center"><input type="radio" name="quiz-opt" value="${opt}" class="w-5 h-5 text-blue-600 border-gray-300 focus:ring-blue-500 mr-3" ${isChecked ? 'checked' : ''} ${existingAnswer ? 'disabled' : ''}><span class="text-lg ${existingAnswer ? 'text-slate-600' : ''}">${opt}</span></div>`;
+                optContainer.appendChild(label);
+            });
+
+            document.getElementById('prev-btn').classList.toggle('hidden', currentQuestionIndex === 0);
+
+            if (existingAnswer) {
+                showFeedbackUI(existingAnswer.isCorrect, q.ans, q.exp);
+                document.getElementById('submit-btn').classList.add('hidden');
+                document.getElementById('next-btn').classList.remove('hidden');
+            } else {
+                document.getElementById('feedback').classList.add('hidden');
+                document.getElementById('submit-btn').classList.remove('hidden');
+                document.getElementById('next-btn').classList.add('hidden');
+            }
+            renderMath(document.getElementById('question-area'));
+        }
+
+        function showFeedbackUI(isCorrect, ans, exp) {
+            const fb = document.getElementById('feedback');
+            fb.classList.remove('hidden');
+            fb.className = `mt-6 p-5 rounded-xl text-white shadow-lg ${isCorrect ? 'bg-emerald-500' : 'bg-rose-500'}`;
+            fb.innerHTML = `<div class="flex items-center mb-2"><span class="text-2xl mr-2">${isCorrect ? '🎉' : '❌'}</span><span class="text-lg font-bold">${isCorrect ? "정답입니다!" : "아쉽네요."}</span></div>${!isCorrect ? `<div class="mb-2">정답: <strong>${ans}</strong></div>` : ''}<div class="text-sm font-normal opacity-90 border-t border-white/20 pt-2 mt-2 leading-relaxed">${exp}</div>`;
+            renderMath(fb);
+        }
+
+        function submitAnswer() {
+            const selected = document.querySelector('input[name="quiz-opt"]:checked');
+            if (!selected) return alert("보기를 선택해주세요!");
+            const q = questions[currentQuestionIndex];
+            const clean = (s) => s.replace(/\s/g, '');
+            const isCorrect = clean(selected.value) === clean(q.ans);
+            userAnswers[currentQuestionIndex] = { selected: selected.value, isCorrect };
+            showFeedbackUI(isCorrect, q.ans, q.exp);
+            document.querySelectorAll('input[name="quiz-opt"]').forEach(r => r.disabled = true);
+            document.getElementById('submit-btn').classList.add('hidden');
+            document.getElementById('next-btn').classList.remove('hidden');
+        }
+
+        function prevQuestion() { if (currentQuestionIndex > 0) { currentQuestionIndex--; loadQuestion(); } }
+        function nextQuestion() { currentQuestionIndex++; if (currentQuestionIndex < questions.length) loadQuestion(); else finishQuiz(); }
+
+        function finishQuiz() {
+            showPage('page-results');
+            const finalScore = userAnswers.filter(a => a && a.isCorrect).length;
+            document.getElementById('final-score').textContent = finalScore;
+            document.getElementById('upload-status').textContent = "결과 저장 완료";
+        }
+
+        window.onload = () => renderMath();
+    </script>
+</body>
+</html>
